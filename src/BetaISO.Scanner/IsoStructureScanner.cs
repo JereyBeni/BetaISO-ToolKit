@@ -61,9 +61,15 @@ public sealed class IsoStructureScanner : IIsoScanner
                     if (imageSet[0].EndsWith(".swm", StringComparison.OrdinalIgnoreCase))
                     {
                         temporaryDirectory = CreateTempDirectory();
-                        imagePath = await JoinSplitWimAsync(
-                            imageSet.Select(file => Path.Combine(fullPath, file.Replace('/', Path.DirectorySeparatorChar))).ToArray(),
-                            temporaryDirectory, cancellationToken);
+                        var splitFiles = new List<string>();
+                        foreach (var entry in imageSet)
+                        {
+                            var source = Path.Combine(fullPath, entry.Replace('/', Path.DirectorySeparatorChar));
+                            var target = Path.Combine(temporaryDirectory, Path.GetFileName(entry));
+                            File.Copy(source, target, overwrite: true);
+                            splitFiles.Add(target);
+                        }
+                        imagePath = await JoinSplitWimAsync(splitFiles, temporaryDirectory, cancellationToken);
                     }
                 }
                 else
