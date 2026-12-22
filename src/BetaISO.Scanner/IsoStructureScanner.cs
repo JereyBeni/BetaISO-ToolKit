@@ -30,8 +30,9 @@ public sealed class IsoStructureScanner : IIsoScanner
         if (Directory.Exists(fullPath))
         {
             found = InterestingNames.SelectMany(name =>
-                Directory.EnumerateFiles(fullPath, name, SearchOption.AllDirectories)
-                    .Select(file => Path.GetRelativePath(fullPath, file).Replace('\\', '/')))
+                    Directory.EnumerateFiles(fullPath, name, SearchOption.AllDirectories))
+                .Concat(Directory.EnumerateFiles(fullPath, "install*.swm", SearchOption.AllDirectories))
+                .Select(file => Path.GetRelativePath(fullPath, file).Replace('\\', '/'))
                 .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             kind = MediaKind.ExtractedDirectory;
         }
