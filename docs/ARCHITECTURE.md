@@ -32,7 +32,7 @@
 Tool paths can be overridden with BISO_7Z_PATH, BISO_WIMLIB_PATH, and BISO_HIVEXREGEDIT_PATH.
 
 ## Classification
-A production rule must include product family, exact build number, release classification, allow/deny decision, and evidence source. Duplicate or conflicting rules are unverified. RTM, Service Pack, and final releases are rejected when explicitly classified in the database. The checked-in database is empty by design: adding an unverified historical build would undermine the eligibility gate.
+A production rule must include product family, exact build number, release classification, allow/deny decision, and evidence source. Duplicate or conflicting rules are unverified. Only an explicitly classified Beta build is eligible. Alpha, Release Candidate, Insider/Development, RTM, Service Pack, and Final are rejected. Unknown remains Unverified. The checked-in database is empty by design: adding an unverified historical build would undermine the eligibility gate.
 
 ## Current limitations
 - Registry inspection depends on compatible wimlib-imagex and hivexregedit builds and may not work with every legacy image.
