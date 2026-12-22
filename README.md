@@ -6,7 +6,7 @@ Windows desktop toolkit for inspecting, classifying, and eventually modifying Wi
 **License:** MIT  
 **Status:** Scanner development; no stable release yet.
 
-The current implementation inspects installation media and reports build evidence. Lite Builder, Big Builder, Program Integrator and output ISO reconstruction are not implemented.
+The current implementation inspects installation media and reports build evidence. The Program Integrator has an early extracted-media preview for EXE/MSI installers on Windows Vista and newer setup trees. Lite Builder, Big Builder and output ISO reconstruction are not implemented.
 
 ## Scanner capabilities
 
@@ -18,6 +18,7 @@ The current implementation inspects installation media and reports build evidenc
 - Optionally inspects each image's offline SOFTWARE hive for additional evidence.
 - Classifies builds only when an exact build number and product-family rule exists in the evidence-backed database.
 - Keeps unknown, duplicate or conflicting build records Unverified.
+- Program Integrator preview: copies extracted Vista-or-newer setup media and adds user-selected EXE/MSI installers through the Windows Setup $OEM$ / SetupComplete mechanism. See [Program Integrator](docs/PROGRAM_INTEGRATOR.md) for limitations.
 
 ## Requirements
 
