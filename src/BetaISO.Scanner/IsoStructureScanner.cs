@@ -111,6 +111,14 @@ public sealed class IsoStructureScanner : IIsoScanner
                             var registry = await _registryReader.ReadAsync(imagePath, i + 1, cancellationToken);
                             if (registry is not null)
                             {
+                                if (registry.BuildNumber is not null && build.BuildNumber is not null &&
+                                    registry.BuildNumber != build.BuildNumber)
+                                    warnings.Add($"Image {i + 1}: WIM XML build {build.BuildNumber} conflicts with offline registry build {registry.BuildNumber}; registry value was preferred.");
+
+                                if (!string.IsNullOrWhiteSpace(registry.ProductName) &&
+                                    !string.Equals(registry.ProductName, build.ProductName, StringComparison.OrdinalIgnoreCase))
+                                    warnings.Add($"Image {i + 1}: WIM product '{build.ProductName}' differs from offline registry product '{registry.ProductName}'; registry value was preferred.");
+
                                 var product = !string.IsNullOrWhiteSpace(registry.ProductName)
                                     ? registry.ProductName!
                                     : !string.IsNullOrWhiteSpace(registry.EditionId) ? registry.EditionId! : build.ProductName;
