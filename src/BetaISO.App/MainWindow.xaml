@@ -34,7 +34,7 @@
     </StackPanel></Border>
     <Border Background="#1C2026" CornerRadius="8" Padding="13" Margin="0,0,0,8"><TextBlock Text="Lite Builder · Planned" Foreground="#A8B0BC"/></Border>
     <Border Background="#1C2026" CornerRadius="8" Padding="13" Margin="0,0,0,8"><TextBlock Text="Big Builder · Planned" Foreground="#A8B0BC"/></Border>
-    <Border Background="#1C2026" CornerRadius="8" Padding="13"><TextBlock Text="Program Integrator · Planned" Foreground="#A8B0BC"/></Border>
+    <Border Background="#1C2026" CornerRadius="8" Padding="13"><TextBlock Text="Program Integrator · Preview" Foreground="#4EA1FF"/></Border>
    </StackPanel>
    <Border Grid.Column="2" Background="#20242B" CornerRadius="10" Padding="18">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
