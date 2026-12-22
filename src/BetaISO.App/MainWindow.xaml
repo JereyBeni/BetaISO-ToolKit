@@ -20,7 +20,8 @@
      <Button x:Name="SelectFolderButton" Content="Select folder" Click="SelectFolder_Click" Padding="16,9" Margin="0,0,10,0"/>
      <Button x:Name="CancelScanButton" Content="Cancel scan" Click="CancelScan_Click" Padding="16,9" IsEnabled="False" Margin="0,0,10,0"/>
      <Button x:Name="ExportTextButton" Content="Export TXT" Click="ExportText_Click" Padding="16,9" IsEnabled="False" Margin="0,0,10,0"/>
-     <Button x:Name="ExportJsonButton" Content="Export JSON" Click="ExportJson_Click" Padding="16,9" IsEnabled="False"/>
+     <Button x:Name="ExportJsonButton" Content="Export JSON" Click="ExportJson_Click" Padding="16,9" IsEnabled="False" Margin="0,0,10,0"/>
+     <Button Content="Program Integrator" Click="ProgramIntegrator_Click" Padding="16,9"/>
     </WrapPanel>
    </StackPanel>
   </Border>
