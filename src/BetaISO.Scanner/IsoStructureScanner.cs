@@ -216,6 +216,8 @@ public sealed class IsoStructureScanner : IIsoScanner
     {
         if (splitFiles.Count == 0)
             throw new InvalidOperationException("No split WIM parts were supplied.");
+        if (splitFiles.Count == 1)
+            return splitFiles[0];
 
         var wimlib = Environment.GetEnvironmentVariable("BISO_WIMLIB_PATH");
         if (string.IsNullOrWhiteSpace(wimlib)) wimlib = "wimlib-imagex";
