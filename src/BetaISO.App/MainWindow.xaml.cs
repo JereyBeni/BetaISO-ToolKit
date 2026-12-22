@@ -45,6 +45,10 @@ public partial class MainWindow : Window
                 $"BOOT IMAGE FOUND: {result.HasBootImage}",
                 $"INSTALL IMAGE FOUND: {result.HasInstallImage}",
                 $"ELIGIBILITY: {result.Eligibility}",
+                $"PRODUCT: {result.Build?.ProductName ?? "Not detected"}",
+                $"VERSION: {result.Build?.Version?.ToString() ?? "Not detected"}",
+                $"BUILD NUMBER: {result.Build?.BuildNumber?.ToString() ?? "Not detected"}",
+                $"ARCHITECTURE: {result.Build?.Architecture ?? "Not detected"}",
                 "",
                 "DISCOVERED FILES:"
             };
