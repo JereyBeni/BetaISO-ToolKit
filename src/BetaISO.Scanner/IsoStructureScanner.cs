@@ -37,7 +37,7 @@ public sealed class IsoStructureScanner : IIsoScanner
         var start = new ProcessStartInfo
         {
             FileName = sevenZip,
-            Arguments = $"l -slt \\"{fullPath}\\"",
+            Arguments = $"l -slt \"{fullPath}\"",
             UseShellExecute = false,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
