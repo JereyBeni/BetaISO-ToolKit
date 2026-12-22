@@ -1,5 +1,7 @@
+using System.Text.Json;
 using System.Windows;
 using Microsoft.Win32;
+using BetaISO.Core;
 using BetaISO.Scanner;
 
 namespace BetaISO.App;
@@ -7,6 +9,8 @@ namespace BetaISO.App;
 public partial class MainWindow : Window
 {
     private readonly IsoStructureScanner _scanner;
+    private CancellationTokenSource? _scanCancellation;
+    private ScanResult? _lastResult;
 
     public MainWindow()
     {
@@ -43,15 +47,58 @@ public partial class MainWindow : Window
             await ScanAsync(dialog.FolderName);
     }
 
+    private void CancelScan_Click(object sender, RoutedEventArgs e) =>
+        _scanCancellation?.Cancel();
+
+    private void ExportText_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastResult is null) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export BISO scan report",
+            Filter = "Text report (*.txt)|*.txt",
+            FileName = "BISO-scan-report.txt",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog() == true)
+            File.WriteAllText(dialog.FileName, ReportText.Text);
+    }
+
+    private void ExportJson_Click(object sender, RoutedEventArgs e)
+    {
+        if (_lastResult is null) return;
+        var dialog = new SaveFileDialog
+        {
+            Title = "Export BISO scan data",
+            Filter = "JSON report (*.json)|*.json",
+            FileName = "BISO-scan-report.json",
+            AddExtension = true
+        };
+        if (dialog.ShowDialog() == true)
+        {
+            var json = JsonSerializer.Serialize(_lastResult, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(dialog.FileName, json);
+        }
+    }
+
     private async Task ScanAsync(string path)
     {
+        _scanCancellation?.Dispose();
+        _scanCancellation = new CancellationTokenSource();
+        var token = _scanCancellation.Token;
+        _lastResult = null;
         SelectIsoButton.IsEnabled = false;
         SelectFolderButton.IsEnabled = false;
-        SourceText.Text = path;
+        CancelScanButton.IsEnabled = true;
+        ExportTextButton.IsEnabled = false;
+        ExportJsonButton.IsEnabled = false;
+        SourceText.Text = $"Scanning: {path}";
         ReportText.Text = "Inspecting media structure and image metadata...";
+
         try
         {
-            var result = await _scanner.ScanAsync(path);
+            var result = await _scanner.ScanAsync(path, token);
+            _lastResult = result;
             var lines = new List<string>
             {
                 $"SOURCE: {result.SourcePath}",
@@ -88,15 +135,27 @@ public partial class MainWindow : Window
             lines.Add("");
             lines.Add(result.Summary);
             ReportText.Text = string.Join(Environment.NewLine, lines);
+            SourceText.Text = $"Scan complete: {path}";
+            ExportTextButton.IsEnabled = true;
+            ExportJsonButton.IsEnabled = true;
+        }
+        catch (OperationCanceledException)
+        {
+            SourceText.Text = "Scan cancelled";
+            ReportText.Text = "The scan was cancelled. The source media was not modified.";
         }
         catch (Exception ex)
         {
+            SourceText.Text = $"Scan failed: {path}";
             ReportText.Text = $"SCAN FAILED{Environment.NewLine}{Environment.NewLine}{ex.Message}";
         }
         finally
         {
+            CancelScanButton.IsEnabled = false;
             SelectIsoButton.IsEnabled = true;
             SelectFolderButton.IsEnabled = true;
+            _scanCancellation?.Dispose();
+            _scanCancellation = null;
         }
     }
 }
