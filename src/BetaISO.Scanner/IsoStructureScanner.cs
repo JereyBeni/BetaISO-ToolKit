@@ -160,7 +160,7 @@ public sealed class IsoStructureScanner : IIsoScanner
                         images.Add(build with { Classification = classification });
                     }
                 }
-                catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+                catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or System.Xml.XmlException)
                 {
                     warnings.Add($"Image metadata inspection unavailable: {ex.Message}");
                 }
