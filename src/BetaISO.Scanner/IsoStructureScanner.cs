@@ -130,7 +130,7 @@ public sealed class IsoStructureScanner : IIsoScanner
                                 {
                                     ProductName = product,
                                     Version = version is not null && buildNumber is not null
-                                        ? new Version(version.Major, version.Minor, buildNumber)
+                                        ? new Version(version.Major, version.Minor, buildNumber.Value)
                                         : version,
                                     BuildNumber = buildNumber,
                                     Evidence = build.Evidence.Concat([
@@ -316,7 +316,7 @@ public sealed class IsoStructureScanner : IIsoScanner
             throw new InvalidOperationException($"7-Zip could not extract {entryPath}. {error}".Trim());
     }
 
-    private static ScanResult CreateResult(
+    private ScanResult CreateResult(
         string path, MediaKind kind, string[] found, List<BuildInfo> images, List<string> warnings)
     {
         var hasBoot = found.Any(file => file.EndsWith("boot.wim", StringComparison.OrdinalIgnoreCase));
