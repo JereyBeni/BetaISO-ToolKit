@@ -140,7 +140,7 @@ public sealed class IsoStructureScanner : IIsoScanner
                                 };
                             }
                         }
-                        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception)
+                        catch (Exception ex) when (ex is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or System.Xml.XmlException)
                         {
                             warnings.Add($"Registry verification for image {i + 1} was unavailable: {ex.Message}");
                         }
