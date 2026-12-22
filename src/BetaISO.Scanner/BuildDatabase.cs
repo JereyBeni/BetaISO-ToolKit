@@ -6,12 +6,12 @@ namespace BetaISO.Scanner;
 
 public sealed class BuildDatabase
 {
-    private sealed record DatabaseDocument(
+    public sealed record DatabaseDocument(
         int SchemaVersion,
         string? Description,
         List<DatabaseRule>? Rules);
 
-    private sealed record DatabaseRule(
+    public sealed record DatabaseRule(
         int BuildNumber,
         string ProductFamily,
         ReleaseClassification Classification,
