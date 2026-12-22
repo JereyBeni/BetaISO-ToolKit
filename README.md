@@ -2,55 +2,73 @@
 
 Windows desktop toolkit for inspecting, classifying, and eventually modifying Windows beta installation media.
 
-**Status:** scanner development. The current implementation inspects installation media and reports build evidence. Lite/Big media builders and program integration are not implemented yet.
+**Creator:** Jeremiah  
+**License:** MIT  
+**Status:** Scanner development; no stable release yet.
+
+The current implementation inspects installation media and reports build evidence. Lite Builder, Big Builder, Program Integrator and output ISO reconstruction are not implemented.
 
 ## Scanner capabilities
+
 - Lists ISO contents with 7-Zip or scans an extracted setup directory.
-- Detects WIM, ESD, and split-WIM installation images.
+- Detects WIM, ESD and split-WIM installation images.
 - Joins split install*.swm sets temporarily before inspection.
-- Reads metadata for every image index in WIM/ESD containers.
-- Uses boot.wim as a fallback when no install image exists.
-- Optionally extracts each image's offline SOFTWARE hive and reads Windows CurrentVersion values using hivexregedit.
+- Reads metadata for image indexes in WIM/ESD containers.
+- Uses boot.wim as a metadata fallback when no install image exists.
+- Optionally inspects each image's offline SOFTWARE hive for additional evidence.
 - Classifies builds only when an exact build number and product-family rule exists in the evidence-backed database.
-- Keeps unknown, duplicate, or conflicting build records Unverified.
+- Keeps unknown, duplicate or conflicting build records Unverified.
 
 ## Requirements
+
 - Windows 10 or Windows 11
 - .NET 10 SDK
 - 7-Zip command-line executable (7z.exe)
 - wimlib-imagex
 - hivexregedit (optional, for offline registry evidence)
 
-The tools must be available on PATH or configured with:
-- BISO_7Z_PATH
-- BISO_WIMLIB_PATH
-- BISO_HIVEXREGEDIT_PATH
+The tools must be available on PATH or configured with BISO_7Z_PATH, BISO_WIMLIB_PATH and BISO_HIVEXREGEDIT_PATH.
 
 ## Build and run
+
 ```powershell
+dotnet restore BetaISO.sln
 dotnet build BetaISO.sln --configuration Release
 dotnet run --project src/BetaISO.App/BetaISO.App.csproj
 ```
 
+See [Installation](docs/INSTALLATION.md) for setup details.
+
+## Documentation
+
+- [Roadmap and v1.0.0 scope](ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Installation](docs/INSTALLATION.md)
+- [Scanner](docs/SCANNER.md)
+- [Build database and evidence rules](docs/BUILD_DATABASE.md)
+- [Compatibility matrix](docs/COMPATIBILITY.md)
+- [Lite Builder](docs/LITE_BUILDER.md)
+- [Big Builder](docs/BIG_BUILDER.md)
+- [Program Integrator](docs/PROGRAM_INTEGRATOR.md)
+- [FAQ](docs/FAQ.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
+
 ## Build database
-Edit database/builds.json to add a rule only after independently verifying the exact build number, product family, release classification, and source evidence. The checked-in database is empty intentionally. Do not add guessed build numbers.
+
+The database at database/builds.json is intentionally empty until exact build numbers, product families, classifications and evidence sources are independently verified. Do not add guessed historical build records.
 
 ## Compatibility and safety
-Windows 1.x through Windows 11 use different setup and servicing technologies. BISO will need generation-specific adapters; DISM is not universal.
 
-Original media is read-only input. Scanner temporary files are created under the system temporary directory and cleaned up after inspection. Unknown or conflicting build metadata is never accepted as beta. Filenames and volume labels are not proof of build identity. Only use software and media you have permission to modify and redistribute.
+Windows generations use different setup and servicing technologies. BISO will need generation-specific adapters; DISM is not universal.
 
-## Roadmap
-- [x] ISO and extracted-folder structure inspection
-- [x] WIM/ESD image-index metadata inspection
-- [x] Split-WIM joining for scan
-- [x] Optional offline SOFTWARE registry inspection
-- [x] Evidence-backed eligibility engine integration
-- [ ] Verified historical beta build database
-- [ ] Legacy setup adapters (DOS, Windows 1.x–9x, NT 5.x)
-- [ ] Lite Builder
-- [ ] Big Builder
-- [ ] Program Integrator
-- [ ] Output ISO reconstruction and boot validation
+Original media is read-only input. Scanner temporary files are created under the system temporary directory and cleaned up after inspection. Unknown or conflicting build metadata is never accepted as beta. Filenames and volume labels are not proof of build identity.
 
-See docs/ARCHITECTURE.md for implementation notes. Licensed under MIT; see LICENSE.
+Only use software and media you have permission to inspect or modify. BISO does not grant rights to Windows files, Microsoft trademarks or third-party packages.
+
+## Versioning
+
+BISO follows Semantic Versioning. The first stable milestone is **v1.0.0**, scoped to a reliable and tested Scanner. The Lite Builder, Big Builder, Program Integrator, legacy adapters and ISO reconstruction are post-v1.0.0 milestones unless the roadmap is explicitly revised.
+
+See [ROADMAP.md](ROADMAP.md) for release gates.
