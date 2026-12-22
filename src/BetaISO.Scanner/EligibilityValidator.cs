@@ -18,13 +18,14 @@ public sealed class EligibilityValidator : IEligibilityValidator
             return EligibilityStatus.Unverified;
 
         var rule = matches[0];
-        if (!rule.Allowed || rule.Classification is ReleaseClassification.Rtm
-            or ReleaseClassification.ServicePack or ReleaseClassification.Final)
+        if (!rule.Allowed)
             return EligibilityStatus.Rejected;
 
-        return rule.Classification is ReleaseClassification.Alpha or ReleaseClassification.Beta
-            or ReleaseClassification.ReleaseCandidate or ReleaseClassification.InsiderOrDevelopment
-                ? EligibilityStatus.Eligible
-                : EligibilityStatus.Unverified;
+        return rule.Classification switch
+        {
+            ReleaseClassification.Beta => EligibilityStatus.Eligible,
+            ReleaseClassification.Unknown => EligibilityStatus.Unverified,
+            _ => EligibilityStatus.Rejected
+        };
     }
 }
