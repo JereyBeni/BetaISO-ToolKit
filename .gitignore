@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+.idea/
+artifacts/
+workspace/
+*.iso
+*.wim
+*.esd
+*.vhd
+*.vhdx
