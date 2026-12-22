@@ -24,8 +24,7 @@ internal sealed class WimMetadataReader
             };
             start.ArgumentList.Add("info");
             start.ArgumentList.Add(imagePath);
-            start.ArgumentList.Add("--xml");
-            start.ArgumentList.Add(xmlPath);
+            start.ArgumentList.Add($"--extract-xml={xmlPath}");
 
             using var process = Process.Start(start)
                 ?? throw new InvalidOperationException("Could not start wimlib-imagex.");
@@ -41,10 +40,13 @@ internal sealed class WimMetadataReader
             if (image is null)
                 return null;
 
-            string? Get(string name) => image.Element(name)?.Value.Trim();
-            var major = ParseInt(image.Element("VERSION")?.Element("MAJOR")?.Value);
-            var minor = ParseInt(image.Element("VERSION")?.Element("MINOR")?.Value);
-            var build = ParseInt(image.Element("VERSION")?.Element("BUILD")?.Value);
+            var windows = image.Element("WINDOWS") ?? image;
+            string? Get(string name) =>
+                windows.Element(name)?.Value.Trim() ?? image.Element(name)?.Value.Trim();
+
+            var major = ParseInt(windows.Element("VERSION")?.Element("MAJOR")?.Value);
+            var minor = ParseInt(windows.Element("VERSION")?.Element("MINOR")?.Value);
+            var build = ParseInt(windows.Element("VERSION")?.Element("BUILD")?.Value);
             Version? version = major is not null && minor is not null
                 ? new Version(major.Value, minor.Value, build ?? 0)
                 : null;
@@ -53,13 +55,12 @@ internal sealed class WimMetadataReader
             if (string.IsNullOrWhiteSpace(product))
                 product = Get("EDITIONID") ?? "Unknown Windows image";
 
-            var architecture = Get("ARCH");
             return new BuildInfo(
                 product,
-                Get("DISPLAYNAME"),
+                image.Element("NAME")?.Value.Trim() ?? image.Element("DESCRIPTION")?.Value.Trim(),
                 version,
                 build,
-                architecture,
+                Get("ARCH"),
                 ReleaseClassification.Unknown,
                 ["Read from WIM image metadata (wimlib-imagex)."]);
         }
