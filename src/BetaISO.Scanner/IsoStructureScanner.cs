@@ -152,7 +152,7 @@ public sealed class IsoStructureScanner : IIsoScanner
             }
             else
             {
-                warnings.Add("No install.wim, install.esd, or complete install*.swm set was found. boot.wim fallback is not yet used for build classification.");
+                warnings.Add("No install image was found; boot.wim was used as a metadata fallback when available.");
             }
         }
         finally
