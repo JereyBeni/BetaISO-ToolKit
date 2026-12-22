@@ -6,7 +6,7 @@ namespace BetaISO.Scanner;
 
 internal sealed class WimMetadataReader
 {
-    public async Task<BuildInfo?> ReadAsync(string imagePath, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<BuildInfo>> ReadAsync(string imagePath, CancellationToken cancellationToken)
     {
         var executable = Environment.GetEnvironmentVariable("BISO_WIMLIB_PATH");
         if (string.IsNullOrWhiteSpace(executable))
@@ -33,36 +33,40 @@ internal sealed class WimMetadataReader
             var error = await errorTask;
 
             if (process.ExitCode != 0 || !File.Exists(xmlPath))
-                throw new InvalidOperationException($"wimlib-imagex could not read WIM metadata. {error}".Trim());
+                throw new InvalidOperationException($"wimlib-imagex could not read image metadata. {error}".Trim());
 
             var document = XDocument.Load(xmlPath);
-            var image = document.Root?.Element("IMAGE");
-            if (image is null)
-                return null;
+            var images = document.Descendants("IMAGE").ToArray();
+            var results = new List<BuildInfo>(images.Length);
 
-            var windows = image.Element("WINDOWS") ?? image;
-            string? Get(string name) =>
-                windows.Element(name)?.Value.Trim() ?? image.Element(name)?.Value.Trim();
+            foreach (var image in images)
+            {
+                var windows = image.Element("WINDOWS") ?? image;
+                string? Get(string name) =>
+                    windows.Element(name)?.Value.Trim() ?? image.Element(name)?.Value.Trim();
 
-            var major = ParseInt(windows.Element("VERSION")?.Element("MAJOR")?.Value);
-            var minor = ParseInt(windows.Element("VERSION")?.Element("MINOR")?.Value);
-            var build = ParseInt(windows.Element("VERSION")?.Element("BUILD")?.Value);
-            Version? version = major is not null && minor is not null
-                ? new Version(major.Value, minor.Value, build ?? 0)
-                : null;
+                var major = ParseInt(windows.Element("VERSION")?.Element("MAJOR")?.Value);
+                var minor = ParseInt(windows.Element("VERSION")?.Element("MINOR")?.Value);
+                var build = ParseInt(windows.Element("VERSION")?.Element("BUILD")?.Value);
+                Version? version = major is not null && minor is not null
+                    ? new Version(major.Value, minor.Value, build ?? 0)
+                    : null;
 
-            var product = Get("PRODUCTNAME");
-            if (string.IsNullOrWhiteSpace(product))
-                product = Get("EDITIONID") ?? "Unknown Windows image";
+                var product = Get("PRODUCTNAME");
+                if (string.IsNullOrWhiteSpace(product))
+                    product = Get("EDITIONID") ?? "Unknown Windows image";
 
-            return new BuildInfo(
-                product,
-                image.Element("NAME")?.Value.Trim() ?? image.Element("DESCRIPTION")?.Value.Trim(),
-                version,
-                build,
-                Get("ARCH"),
-                ReleaseClassification.Unknown,
-                ["Read from WIM image metadata (wimlib-imagex)."]);
+                results.Add(new BuildInfo(
+                    product,
+                    image.Element("NAME")?.Value.Trim() ?? image.Element("DESCRIPTION")?.Value.Trim(),
+                    version,
+                    build,
+                    NormalizeArchitecture(Get("ARCH")),
+                    ReleaseClassification.Unknown,
+                    [$"WIM image index {results.Count + 1}; metadata read by wimlib-imagex."]));
+            }
+
+            return results;
         }
         finally
         {
@@ -74,4 +78,17 @@ internal sealed class WimMetadataReader
 
     private static int? ParseInt(string? value) =>
         int.TryParse(value, out var parsed) ? parsed : null;
+
+    private static string? NormalizeArchitecture(string? value) => value?.Trim() switch
+    {
+        "0" => "x86",
+        "9" => "x64",
+        "5" => "ARM",
+        "12" => "ARM64",
+        "x86" or "X86" => "x86",
+        "amd64" or "AMD64" or "x64" or "X64" => "x64",
+        "arm64" or "ARM64" => "ARM64",
+        "arm" or "ARM" => "ARM",
+        var other => string.IsNullOrWhiteSpace(other) ? null : other
+    };
 }
