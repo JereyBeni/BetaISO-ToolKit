@@ -20,6 +20,7 @@ public sealed record ScanResult(
     bool HasInstallImage,
     IReadOnlyList<string> DiscoveredFiles,
     BuildInfo? Build,
+    IReadOnlyList<BuildInfo> Images,
     EligibilityStatus Eligibility,
     IReadOnlyList<string> Warnings,
     string Summary);
