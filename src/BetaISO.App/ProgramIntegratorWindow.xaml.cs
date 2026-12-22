@@ -34,7 +34,7 @@ public partial class ProgramIntegratorWindow : Window
         var dialog = new OpenFileDialog
         {
             Title = "Select application installers",
-            Filter = "Installer files (*.exe;*.msi;*.msix;*.appx)|*.exe;*.msi;*.msix;*.appx|All files (*.*)|*.*",
+            Filter = "Supported installers (*.exe;*.msi)|*.exe;*.msi|All files (*.*)|*.*",
             Multiselect = true,
             CheckFileExists = true
         };
