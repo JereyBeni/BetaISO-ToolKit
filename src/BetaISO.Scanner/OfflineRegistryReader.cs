@@ -18,7 +18,7 @@ internal sealed class OfflineRegistryReader
 
         var directory = Path.Combine(Path.GetTempPath(), $"biso-reg-{Guid.NewGuid():N}");
         Directory.CreateDirectory(directory);
-        var hive = Path.Combine(directory, "SOFTWARE");
+        var hive = Path.Combine(directory, "Windows", "System32", "config", "SOFTWARE");
         try
         {
             var extract = new ProcessStartInfo
