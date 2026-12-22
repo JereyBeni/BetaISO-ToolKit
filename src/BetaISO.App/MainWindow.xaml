@@ -1,7 +1,7 @@
 <Window x:Class="BetaISO.App.MainWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- Title="BetaISO Toolkit" Height="680" Width="1080" MinHeight="560" MinWidth="850"
+ Title="BISO - BetaISO Toolkit" Height="680" Width="1080" MinHeight="560" MinWidth="850"
  Background="#171A20" Foreground="#F1F4F8" WindowStartupLocation="CenterScreen">
  <Grid Margin="24">
   <Grid.RowDefinitions>
@@ -10,14 +10,17 @@
   <DockPanel Grid.Row="0" Margin="0,0,0,22">
    <StackPanel><TextBlock Text="BISO" FontSize="30" FontWeight="Bold"/>
     <TextBlock Text="Windows Beta ISO Toolkit" Foreground="#A8B0BC"/></StackPanel>
-   <TextBlock DockPanel.Dock="Right" Text="EARLY DEVELOPMENT" Foreground="#4EA1FF" VerticalAlignment="Center" FontWeight="SemiBold"/>
+   <TextBlock DockPanel.Dock="Right" Text="SCANNER PREVIEW" Foreground="#4EA1FF" VerticalAlignment="Center" FontWeight="SemiBold"/>
   </DockPanel>
   <Border Grid.Row="1" Background="#20242B" CornerRadius="10" Padding="16" Margin="0,0,0,16">
    <StackPanel><TextBlock Text="Inspect installation media" FontSize="18" FontWeight="SemiBold"/>
     <TextBlock Text="Choose an ISO or extracted setup folder. Source files are not modified." Foreground="#A8B0BC" Margin="0,5,0,12"/>
     <WrapPanel>
      <Button x:Name="SelectIsoButton" Content="Select ISO" Click="SelectIso_Click" Padding="16,9" Margin="0,0,10,0"/>
-     <Button x:Name="SelectFolderButton" Content="Select folder" Click="SelectFolder_Click" Padding="16,9"/>
+     <Button x:Name="SelectFolderButton" Content="Select folder" Click="SelectFolder_Click" Padding="16,9" Margin="0,0,10,0"/>
+     <Button x:Name="CancelScanButton" Content="Cancel scan" Click="CancelScan_Click" Padding="16,9" IsEnabled="False" Margin="0,0,10,0"/>
+     <Button x:Name="ExportTextButton" Content="Export TXT" Click="ExportText_Click" Padding="16,9" IsEnabled="False" Margin="0,0,10,0"/>
+     <Button x:Name="ExportJsonButton" Content="Export JSON" Click="ExportJson_Click" Padding="16,9" IsEnabled="False"/>
     </WrapPanel>
    </StackPanel>
   </Border>
@@ -26,7 +29,7 @@
    <StackPanel Grid.Column="0">
     <TextBlock Text="WORKSPACE" Foreground="#8792A1" FontSize="11" FontWeight="Bold" Margin="0,0,0,10"/>
     <Border Background="#20242B" CornerRadius="8" Padding="13" Margin="0,0,0,8"><StackPanel>
-     <TextBlock Text="Scanner" FontWeight="SemiBold"/><TextBlock Text="ISO structure inspection" Foreground="#A8B0BC" FontSize="11" Margin="0,4,0,0"/>
+     <TextBlock Text="Scanner" FontWeight="SemiBold"/><TextBlock Text="ISO and image inspection" Foreground="#A8B0BC" FontSize="11" Margin="0,4,0,0"/>
     </StackPanel></Border>
     <Border Background="#1C2026" CornerRadius="8" Padding="13" Margin="0,0,0,8"><TextBlock Text="Lite Builder · Planned" Foreground="#A8B0BC"/></Border>
     <Border Background="#1C2026" CornerRadius="8" Padding="13" Margin="0,0,0,8"><TextBlock Text="Big Builder · Planned" Foreground="#A8B0BC"/></Border>
