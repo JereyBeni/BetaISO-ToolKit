@@ -54,7 +54,8 @@ The first stable release should be a dependable scanner, not a claim that every 
 
 - [ ] Lite Builder with dependency-aware component removal and validation.
 - [ ] Big Builder with package compatibility checks and servicing adapters.
-- [ ] Program Integrator with setup-stage configuration and manifests.
+- [x] Initial Program Integrator preview for extracted Windows Vista+ setup media, EXE/MSI installers and generated SetupComplete scripts.
+- [ ] Program Integrator validation, automated tests, restart handling and additional generation-specific adapters.
 - [ ] Output ISO reconstruction and boot validation.
 - [ ] Legacy DOS, Windows 1.x–9x and older NT generation adapters.
 - [ ] Expand historical build database as evidence is verified.
