@@ -1,3 +1,4 @@
+using System.IO;
 using System.Text.Json;
 using System.Windows;
 using Microsoft.Win32;
@@ -15,7 +16,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        var databasePath = System.IO.Path.Combine(AppContext.BaseDirectory, "database", "builds.json");
+        var databasePath = Path.Combine(AppContext.BaseDirectory, "database", "builds.json");
         try
         {
             var database = BuildDatabase.Load(databasePath);
@@ -79,6 +80,12 @@ public partial class MainWindow : Window
             var json = JsonSerializer.Serialize(_lastResult, new JsonSerializerOptions { WriteIndented = true });
             File.WriteAllText(dialog.FileName, json);
         }
+    }
+
+    private void ProgramIntegrator_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ProgramIntegratorWindow { Owner = this };
+        window.ShowDialog();
     }
 
     private async Task ScanAsync(string path)
