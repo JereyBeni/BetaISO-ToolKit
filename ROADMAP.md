@@ -11,6 +11,9 @@ This roadmap separates the first usable preview from the first stable release. D
 - [ ] Fix all known build failures.
 - [ ] Add automated scanner and validator tests.
 - [ ] Document external tool setup and current limitations.
+- [ ] Produce the first Windows x64 self-contained `BISO.exe` publish build.
+- [ ] Package the publish output as a ZIP and verify it on a clean Windows 10/11 machine.
+- [ ] Add SHA-256 checksums and publish preview artifacts through GitHub Actions.
 
 ## v0.5.0 — Feature-complete Scanner Alpha
 
@@ -43,6 +46,8 @@ The first stable release should be a dependable scanner, not a claim that every 
 - [ ] Scan report export and reproducible diagnostic logs.
 - [ ] Clear compatibility matrix and installation documentation.
 - [ ] CI build and tests pass on a clean runner.
+- [ ] Publish a tested Windows x64 self-contained executable and ZIP release package.
+- [ ] Verify required external tools are documented and are not incorrectly advertised as bundled.
 - [ ] Versioned release notes and checksummed release artifacts.
 
 ## Post-v1.0.0
