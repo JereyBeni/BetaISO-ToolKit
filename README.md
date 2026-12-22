@@ -37,6 +37,16 @@ dotnet build BetaISO.sln --configuration Release
 dotnet run --project src/BetaISO.App/BetaISO.App.csproj
 ```
 
+### Publish a Windows executable
+
+The app assembly is named `BISO.exe`. To create a self-contained Windows x64 publish folder locally:
+
+```powershell
+dotnet publish src/BetaISO.App/BetaISO.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+```
+
+This command builds the executable; it does not mean a release binary is already available in the repository. The [BISO Windows executable workflow](.github/workflows/release.yml) builds a ZIP package and SHA-256 checksum on manual workflow runs or version tags (`v*`). External scanner tools such as 7-Zip and wimlib remain separate prerequisites.
+
 See [Installation](docs/INSTALLATION.md) for setup details.
 
 ## Documentation
