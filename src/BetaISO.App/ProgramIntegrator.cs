@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
@@ -62,8 +61,18 @@ public static class ProgramIntegrator
             File.Exists(Path.Combine(setupScripts, "BISO-InstallApps.ps1")))
             throw new InvalidOperationException("The source already contains a SetupComplete.cmd or BISO installer script. BISO will not overwrite or chain an existing setup script.");
 
+        var duplicateNames = installers
+            .GroupBy(installer => installer.FileName, StringComparer.OrdinalIgnoreCase)
+            .FirstOrDefault(group => group.Count() > 1);
+        if (duplicateNames is not null)
+            throw new InvalidOperationException($"More than one installer is named '{duplicateNames.Key}'. Rename one file before integration.");
+
         foreach (var installer in installers)
         {
+            var extension = Path.GetExtension(installer.FileName);
+            if (!extension.Equals(".exe", StringComparison.OrdinalIgnoreCase) &&
+                !extension.Equals(".msi", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"Unsupported installer type '{extension}'. This adapter supports EXE and MSI installers only.");
             if (!File.Exists(installer.SourcePath))
                 throw new FileNotFoundException("An installer file no longer exists.", installer.SourcePath);
             if (string.IsNullOrWhiteSpace(installer.FileName) ||
@@ -168,7 +177,10 @@ public static class ProgramIntegrator
             builder.AppendLine($"$installer = Join-Path $appRoot '{file}'");
             builder.AppendLine($"if (Test-Path -LiteralPath $installer) {{");
             builder.AppendLine($"    Write-Output 'Launching {file}'");
-            builder.AppendLine($"    $process = Start-Process -FilePath $installer -ArgumentList '{args}' -Wait -PassThru");
+            if (Path.GetExtension(installer.FileName).Equals(".msi", StringComparison.OrdinalIgnoreCase))
+                builder.AppendLine($"    $process = Start-Process -FilePath (Join-Path $env:WINDIR 'System32\\msiexec.exe') -ArgumentList ('/i \"' + $installer + '\" {args}') -Wait -PassThru");
+            else
+                builder.AppendLine($"    $process = Start-Process -FilePath $installer -ArgumentList '{args}' -Wait -PassThru");
             builder.AppendLine("    Write-Output (\"Exit code: {0}\" -f $process.ExitCode)");
             builder.AppendLine("} else {");
             builder.AppendLine($"    Write-Output 'Missing installer: {file}'");
